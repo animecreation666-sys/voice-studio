@@ -13,7 +13,20 @@ jobs:
         working-directory: src/voice_studio/app
         run: |
           grep -q dependency_overrides pubspec.yaml || printf '\ndependency_overrides:\n  record_linux: ^1.2.1\n' >> pubspec.yaml
-          cat pubspec.yaml
+      - name: Force compileSdk 36 for all plugins
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/sdk36.gradle <<'EOF'
+          allprojects {
+              afterEvaluate { project ->
+                  if (project.hasProperty('android')) {
+                      project.android {
+                          compileSdkVersion 36
+                      }
+                  }
+              }
+          }
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
