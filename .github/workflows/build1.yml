@@ -8,9 +8,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
+        run: unzip -q "$(ls voice_studio_project*.zip | head -1)" -d src
+      - name: Fix record package conflict
+        working-directory: src/voice_studio/app
         run: |
-          ls -la
-          unzip -q "$(ls voice_studio_project*.zip | head -1)" -d src
+          grep -q dependency_overrides pubspec.yaml || printf '\ndependency_overrides:\n  record_linux: ^1.2.1\n' >> pubspec.yaml
+          cat pubspec.yaml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
