@@ -1,44 +1,20 @@
 name: Build APK
-on:
-  push:
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q "$(ls voice_studio_project*.zip | head -1)" -d src
-      - name: Fix record package conflict
-        working-directory: src/voice_studio/app
-        run: |
-          grep -q dependency_overrides pubspec.yaml || printf '\ndependency_overrides:\n  record_linux: ^1.2.1\n' >> pubspec.yaml
-      - name: Force compileSdk 36 for all plugins
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat > ~/.gradle/init.d/sdk36.gradle <<'EOF'
-          allprojects {
-              afterEvaluate { project ->
-                  if (project.hasProperty('android')) {
-                      project.android {
-                          compileSdkVersion 36
-                      }
-                  }
-              }
-          }
-          EOF
+      - run: unzip -o video-maker.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-      - uses: subosito/flutter-action@v2
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          channel: stable
-      - run: bash setup_android.sh
-        working-directory: src/voice_studio/app
-      - run: flutter build apk --release
-        working-directory: src/voice_studio/app
+          gradle-version: 8.9
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: voice-studio-apk
-          path: src/voice_studio/app/build/app/outputs/flutter-apk/app-release.apk
+          name: MyVideoMaker-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
